@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>De Víctima a Protagonista — Experiencia Interactiva</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{
+  --bg:#070b14;--panel:#101827;--panel2:#172235;--text:#f7f8fb;
+  --muted:#9eabc0;--accent:#7c5cff;--accent2:#18d7a4;--danger:#ff657a;
+}
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(circle at 50% 20%,#182544 0,#070b14 55%);color:var(--text);font-family:Inter,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit} button{cursor:pointer;border:0}
+.screen{min-height:100vh;display:none;padding:4vh 5vw;align-items:center;justify-content:center}.screen.active{display:flex}
+.card{width:min(1100px,100%);background:rgba(16,24,39,.94);border:1px solid #26344b;border-radius:28px;padding:clamp(24px,4vw,52px);box-shadow:0 30px 100px #0008}
+.logo{font-weight:900;letter-spacing:.08em;color:#fff;border:2px solid #fff8;border-radius:999px;padding:8px 15px;display:inline-block;font-size:13px}
+h1{font-size:clamp(42px,7vw,92px);line-height:.95;margin:22px 0}h2{font-size:clamp(30px,5vw,60px);margin:0 0 18px}h3{font-size:28px;margin:10px 0}
+p{font-size:clamp(17px,2vw,23px);line-height:1.45;color:var(--muted)}
+.row{display:flex;gap:14px;flex-wrap:wrap}.btn{padding:15px 22px;border-radius:14px;background:#24324a;color:#fff;font-weight:800}.btn.primary{background:linear-gradient(135deg,var(--accent),#a35cff)}.btn.green{background:linear-gradient(135deg,#0bb88b,var(--accent2));color:#04130f}.btn.red{background:linear-gradient(135deg,#c94359,var(--danger))}
+input{background:#0a111e;border:1px solid #33435d;color:white;padding:15px;border-radius:12px;width:100%;outline:none}
+.bigcode{font-size:clamp(34px,6vw,72px);font-weight:900;letter-spacing:.08em;background:#0a111e;padding:20px;border-radius:20px;text-align:center;margin:20px 0}
+.qrbox{width:220px;height:220px;background:white;border-radius:16px;padding:10px;margin:20px auto}.qrbox img{width:100%;height:100%;object-fit:contain}
+.topbar{position:fixed;top:16px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:center;z-index:5}.pill{padding:8px 12px;border-radius:999px;background:#ffffff12;color:#c9d3e6;font-size:13px}
+.choicegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}.choice{min-height:180px;padding:25px;border-radius:22px;background:linear-gradient(145deg,#17243a,#0e1728);border:1px solid #2c3d58;color:#fff;text-align:left;transition:.2s}.choice:hover{transform:translateY(-4px);border-color:#7c5cff}.choice b{display:block;font-size:25px;margin-bottom:12px}.choice span{color:#aab7ca;line-height:1.35}
+.vs{display:grid;grid-template-columns:1fr 80px 1fr;gap:20px;align-items:stretch;margin:25px 0}.side{padding:30px;border-radius:24px;text-align:center}.victim{background:linear-gradient(145deg,#351a25,#1a1018);border:1px solid #6b3040}.protag{background:linear-gradient(145deg,#123d35,#0d1f1c);border:1px solid #278f78}.side .emoji{font-size:80px}.vsmark{display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:900;color:#65728a}
+.progress{height:8px;background:#182235;border-radius:99px;overflow:hidden;margin:25px 0}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .5s}
+.bar{height:18px;background:#1b2638;border-radius:99px;overflow:hidden;margin:8px 0 18px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#7c5cff,#18d7a4)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.stat{background:#0c1422;border:1px solid #26364f;border-radius:18px;padding:18px;text-align:center}.stat strong{font-size:38px;display:block}.muted{color:var(--muted)}.center{text-align:center}.hidden{display:none!important}
+footer{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#66738a;font-size:11px}
+@media(max-width:700px){.choicegrid,.stats,.vs{grid-template-columns:1fr}.vsmark{height:30px}.screen{padding:25px 15px}.card{padding:25px}}
+</style>
+</head>
+<body>
+
+<div id="welcome" class="screen active">
+  <div class="card center">
+    <div class="logo">COACHING_ONT</div>
+    <h1>DE VÍCTIMA<br>A PROTAGONISTA</h1>
+    <p>Una experiencia interactiva. La sala decide. Tus elecciones cambian el recorrido.</p>
+    <div class="row" style="justify-content:center;margin-top:25px">
+      <button class="btn primary" onclick="show('hostSetup')">🎤 Soy el presentador</button>
+      <button class="btn" onclick="show('join')">📱 Soy participante</button>
+    </div>
+    <p style="font-size:13px;margin-top:25px">Una sola página HTML · sin Firebase · conexión en tiempo real mediante WebRTC/PeerJS.</p>
+  </div>
+</div>
+
+<div id="hostSetup" class="screen">
+ <div class="card center">
+   <div class="logo">COACHING_ONT · PRESENTADOR</div>
+   <h2>Prepará la experiencia</h2>
+   <p>Creá una sala. En la pantalla aparecerá un código para que el público se conecte desde su celular.</p>
+   <button class="btn primary" onclick="createRoom()">CREAR SALA</button>
+   <div id="hostInfo" class="hidden">
+     <div class="bigcode" id="roomCode">----</div>
+     <div class="qrbox"><img id="qr" alt="QR de acceso"></div>
+     <p>Pediles que escaneen el QR o entren al mismo <b>index.html</b> y escriban el código.</p>
+     <button class="btn green" onclick="startExperience()">COMENZAR EXPERIENCIA →</button>
+   </div>
+ </div>
+</div>
+
+<div id="join" class="screen">
+ <div class="card center">
+   <div class="logo">COACHING_ONT</div>
+   <h2>Entrá a la experiencia</h2>
+   <p>Escribí el código que aparece en la pantalla principal.</p>
+   <input id="joinCode" placeholder="Código de sala" maxlength="8" style="max-width:320px;text-align:center;text-transform:uppercase">
+   <br><br><button class="btn primary" onclick="joinRoom()">UNIRME</button>
+   <p id="joinStatus"></p>
+ </div>
+</div>
+
+<div id="audience" class="screen">
+ <div class="card center">
+   <div class="logo">COACHING_ONT</div>
+   <h2 id="audTitle">Esperando al presentador…</h2>
+   <p id="audText">Tu celular es tu control. Cuando comience la experiencia, aparecerán tus decisiones acá.</p>
+   <div id="audChoices" class="choicegrid hidden"></div>
+   <div id="audThanks" class="hidden"><h3>✓ Decisión registrada</h3><p>Ahora mirá la pantalla principal.</p></div>
+ </div>
+</div>
+
+<div id="stage" class="screen">
+ <div class="topbar"><span class="pill">COACHING_ONT · EXPERIENCIA</span><span class="pill" id="people">0 participantes</span></div>
+ <div class="card">
+   <div class="logo">DE VÍCTIMA A PROTAGONISTA</div>
+   <div class="progress"><i id="prog"></i></div>
+   <div id="stageContent"></div>
+   <div class="row" style="justify-content:space-between;margin-top:25px">
+     <button class="btn" onclick="prevStep()">← ANTERIOR</button>
+     <button class="btn primary" onclick="nextStep()">SIGUIENTE →</button>
+   </div>
+ </div>
+</div>
+
+<footer>Experiencia interactiva · Abrí este archivo desde Internet para compartirlo.</footer>
+
+<script>
+let mode='', peer=null, hostConn=null, connections=[], room='', step=-1;
+let votes={}; let selected=false;
+
+const steps=[
+ {type:'intro',title:'Una pregunta antes de empezar',text:'Pensá en un problema que hoy parece más grande que vos. No lo compartas. Solo tenelo presente.'},
+ {type:'vote',title:'01 · Cuando algo sale mal…',text:'Imaginá que una situación importante no salió como esperabas. ¿Cuál es tu reacción más automática?',options:[
+  ['A','“No puedo hacer nada. Las circunstancias son así.”','Esperar que algo externo cambie.'],
+  ['B','“Esto no depende de mí, pero voy a ver qué puedo hacer.”','Buscar un margen de acción.'],
+  ['C','“¿Qué puedo elegir, aunque la situación no cambie?”','Tomar responsabilidad sobre la respuesta.']
+ ]},
+ {type:'concept',title:'La diferencia no está afuera',text:'La circunstancia puede ser enorme. La pregunta es qué lugar ocupás frente a ella.',victim:'CIRCUNSTANCIA',protag:'ELECCIÓN'},
+ {type:'vote',title:'02 · Ahora elegí una pregunta',text:'Ante el mismo problema, ¿qué pregunta abre más posibilidades?',options:[
+  ['A','“¿Por qué me pasa esto a mí?”','Busca una explicación.'],
+  ['B','“¿Quién tuvo la culpa?”','Busca un responsable.'],
+  ['C','“¿Qué puedo hacer con esto?”','Busca poder de acción.']
+ ]},
+ {type:'concept',title:'La pregunta cambia el espacio de posibilidades',text:'No siempre elegís lo que sucede. Pero podés trabajar sobre la respuesta que das a lo que sucede.',victim:'“NO PUEDO”',protag:'“¿QUÉ PUEDO ELEGIR?”'},
+ {type:'vote',title:'03 · La conversación interna',text:'¿Cuál de estas frases te acerca más a ser protagonista?',options:[
+  ['A','“Cuando cambien ellos, voy a estar mejor.”','Pone el cambio afuera.'],
+  ['B','“Yo soy así.”','Convierte una interpretación en identidad.'],
+  ['C','“Hasta acá llegué; desde acá puedo elegir.”','Reconoce el límite y recupera acción.']
+ ]},
+ {type:'final',title:'Tu turno',text:'Volvé mentalmente al problema que elegiste al principio.',victim:'¿QUÉ ESTÁS ESPERANDO QUE CAMBIE?',protag:'¿QUÉ PODÉS ELEGIR VOS?'}
+];
+
+function show(id){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active')}
+
+function makeId(){return Math.random().toString(36).slice(2,7).toUpperCase()}
+function createRoom(){
+ mode='host'; room=makeId();
+ peer=new Peer('coachingont-'+room);
+ peer.on('open',()=>{document.getElementById('roomCode').textContent=room;document.getElementById('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(location.href.split('?')[0]+'?room='+room);document.getElementById('hostInfo').classList.remove('hidden')});
+ peer.on('connection',conn=>{connections.push(conn);conn.on('open',()=>{conn.send({kind:'state',step:step});updatePeople()});conn.on('data',data=>{if(data.kind==='vote'){votes[data.option]=(votes[data.option]||0)+1;broadcast({kind:'voteUpdate',votes});renderStage()}})});
+ peer.on('error',e=>alert('No se pudo crear la sala. Probá nuevamente.'));
+}
+function startExperience(){step=0;show('stage');renderStage();broadcast({kind:'state',step})}
+function broadcast(data){connections=connections.filter(c=>c.open);connections.forEach(c=>c.send(data));updatePeople()}
+function updatePeople(){document.getElementById('people').textContent=connections.length+' participante'+(connections.length===1?'':'s')}
+function joinRoom(){
+ mode='aud';room=document.getElementById('joinCode').value.trim().toUpperCase();if(!room)return;
+ document.getElementById('joinStatus').textContent='Conectando…';
+ peer=new Peer();
+ peer.on('open',()=>{hostConn=peer.connect('coachingont-'+room);hostConn.on('open',()=>{document.getElementById('joinStatus').textContent='Conectado ✓';show('audience')});hostConn.on('data',handleAudienceData);hostConn.on('close',()=>document.getElementById('joinStatus').textContent='Conexión cerrada.')});
+ peer.on('error',()=>document.getElementById('joinStatus').textContent='No se encontró esa sala.');
+}
+function handleAudienceData(d){
+ if(d.kind==='state'){selected=false;renderAudience(d.step)}
+ if(d.kind==='voteUpdate'){}
+}
+function renderAudience(s){
+ if(s<0){document.getElementById('audTitle').textContent='Esperando al presentador…';document.getElementById('audText').textContent='Tu celular es tu control.';document.getElementById('audChoices').classList.add('hidden');return}
+ let x=steps[s];document.getElementById('audTitle').textContent=x.title;document.getElementById('audText').textContent=x.text;
+ let box=document.getElementById('audChoices');box.innerHTML='';
+ if(x.type==='vote'){
+   box.classList.remove('hidden');document.getElementById('audThanks').classList.add('hidden');
+   x.options.forEach(o=>{let b=document.createElement('button');b.className='choice';b.innerHTML='<b>'+o[0]+'. '+o[1]+'</b><span>'+o[2]+'</span>';b.onclick=()=>sendVote(o[0]);box.appendChild(b)})
+ }else{box.classList.add('hidden');document.getElementById('audThanks').classList.add('hidden')}
+}
+function sendVote(option){if(selected)return;selected=true;hostConn.send({kind:'vote',option});document.getElementById('audChoices').classList.add('hidden');document.getElementById('audThanks').classList.remove('hidden')}
+function nextStep(){if(step<steps.length-1){step++;votes={};renderStage();broadcast({kind:'state',step})}}
+function prevStep(){if(step>0){step--;votes={};renderStage();broadcast({kind:'state',step})}}
+function renderStage(){
+ let x=steps[step], c=document.getElementById('stageContent');document.getElementById('prog').style.width=((step+1)/steps.length*100)+'%';
+ if(x.type==='intro'){c.innerHTML='<div class="center"><h1>'+x.title+'</h1><p>'+x.text+'</p><div style="font-size:90px;margin:30px">🧠</div></div>';return}
+ if(x.type==='vote'){let total=Object.values(votes).reduce((a,b)=>a+b,0);c.innerHTML='<h2>'+x.title+'</h2><p>'+x.text+'</p><div class="choicegrid">'+x.options.map(o=>'<div class="choice"><b>'+o[0]+'. '+o[1]+'</b><span>'+o[2]+'</span></div>').join('')+'</div><h3 style="margin-top:30px">Votos de la sala: '+total+'</h3>'+x.options.map(o=>'<div><span>'+o[0]+'</span><div class="bar"><i style="width:'+((votes[o[0]]||0)/(total||1)*100)+'%"></i></div></div>').join('');return}
+ if(x.type==='concept'){c.innerHTML='<h2>'+x.title+'</h2><p>'+x.text+'</p><div class="vs"><div class="side victim"><div class="emoji">🪨</div><h3>'+x.victim+'</h3><p>“Esto me pasa.”</p></div><div class="vsmark">VS</div><div class="side protag"><div class="emoji">🦁</div><h3>'+x.protag+'</h3><p>“Esto hago con lo que me pasa.”</p></div></div>';return}
+ if(x.type==='final'){c.innerHTML='<div class="center"><h1>'+x.title+'</h1><p>'+x.text+'</p><div class="vs"><div class="side victim"><h3>'+x.victim+'</h3></div><div class="vsmark">→</div><div class="side protag"><h3>'+x.protag+'</h3></div></div><h2 style="margin-top:30px">El protagonista no controla todo.<br>Controla dónde pone su poder.</h2></div>'}
+}
+
+const params=new URLSearchParams(location.search);if(params.get('room')){document.getElementById('joinCode').value=params.get('room');setTimeout(()=>joinRoom(),400)}
+</script>
+</body>
+</html>
